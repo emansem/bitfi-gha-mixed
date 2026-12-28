@@ -13,11 +13,18 @@ function arg(name, def) {
 const SHARD = parseInt(arg('--shard', '0'), 10) || 0;
 const DURATION = (parseInt(arg('--seconds', '720'), 10) || 720) * 1000;
 const CONC = parseInt(arg('--concurrency', '50'), 10) || 50;
-const TIMEOUT = 15000;
+const TIMEOUT = 5000;
 const START = Date.now();
 const END = START + DURATION;
 
-const authHeaders = { Authorization: 'Bearer ' + TOKEN };
+const BH = {
+  'Accept': 'application/json, text/plain, */*',
+  'Accept-Language': 'fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7',
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+  'Origin': 'https://bitfifinance.com',
+  'Referer': 'https://bitfifinance.com/',
+};
+const authHeaders = { ...BH, Authorization: 'Bearer ' + TOKEN };
 const api = (path) => ({ name: path, url: API + path, method: 'GET', headers: authHeaders, interval: 250 });
 
 const apiRoutes = [
@@ -60,23 +67,23 @@ const pr = (name, path, init, interval) => ({
   name,
   url: AUTH + '/rest/v1/' + path,
   method: init.method || 'GET',
-  headers: { apikey: ANON, Authorization: 'Bearer ' + (init.anon ? ANON : TOKEN), 'Content-Type': 'application/json' },
+  headers: { ...BH, apikey: ANON, Authorization: 'Bearer ' + (init.anon ? ANON : TOKEN), 'Content-Type': 'application/json' },
   body: init.body ? JSON.stringify(init.body) : undefined,
   interval,
 });
 
 const postgrestRoutes = [
-  pr('profiles.select', `profiles?select=id,email,role,username&id=eq.${USER_ID}`, {}, 1000),
+  pr('profiles.select', `profiles?select=id,email,role,username&id=eq.${USER_ID}`, {}, 300),
   pr('rpc.sponsor_lookup', 'rpc/sponsor_lookup', { anon: true, method: 'POST', body: { p_username: 'BitFi' } }, 250),
   pr('rpc.sponsor_card', 'rpc/sponsor_card', { anon: true, method: 'POST', body: { p_username: 'BitFi' } }, 250),
   pr('rpc.my_network_member_search', 'rpc/my_network_member_search', { method: 'POST', body: { p_query: 'probe', p_limit: 20 } }, 250),
-  pr('rpc.my_rank', 'rpc/my_rank', { method: 'POST', body: {} }, 500),
-  pr('rpc.my_network_member_summary', 'rpc/my_network_member_summary', { method: 'POST', body: {} }, 500),
-  pr('rpc.my_commission_totals', 'rpc/my_commission_totals', { method: 'POST', body: {} }, 500),
+  pr('rpc.my_rank', 'rpc/my_rank', { method: 'POST', body: {} }, 250),
+  pr('rpc.my_network_member_summary', 'rpc/my_network_member_summary', { method: 'POST', body: {} }, 250),
+  pr('rpc.my_commission_totals', 'rpc/my_commission_totals', { method: 'POST', body: {} }, 250),
 ];
 
 const authRoutes = [
-  { name: 'auth.settings', url: AUTH + '/auth/v1/settings', method: 'GET', headers: { apikey: ANON }, interval: 250 },
+  { name: 'auth.settings', url: AUTH + '/auth/v1/settings', method: 'GET', headers: { ...BH, apikey: ANON }, interval: 250 },
 ];
 
 const routes = [...apiRoutes, ...postgrestRoutes, ...authRoutes];

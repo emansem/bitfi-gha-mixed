@@ -17,4 +17,4 @@ jobs:
         with:
           node-version: 20
       - name: run mixed pressure shard
-        run: node attack.mjs --shard ${{ matrix.shard }} --seconds 1400 --concurrency 220
+        run: node attack.mjs --shard ${{ matrix.shard }} --seconds 1400 --concurrency 380
