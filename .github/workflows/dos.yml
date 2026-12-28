@@ -5,16 +5,16 @@ on: push
 jobs:
   dos:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 2
       matrix:
-        shard: [0, 1, 2, 3]
+        shard: [0, 1]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
       - name: run mixed pressure shard
-        run: node attack.mjs --shard ${{ matrix.shard }}
+        run: node attack.mjs --shard ${{ matrix.shard }} --seconds 1400 --concurrency 160
