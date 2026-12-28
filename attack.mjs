@@ -18,7 +18,7 @@ const START = Date.now();
 const END = START + DURATION;
 
 const authHeaders = { Authorization: 'Bearer ' + TOKEN };
-const api = (path) => ({ name: path, url: API + path, method: 'GET', headers: authHeaders, interval: 500 });
+const api = (path) => ({ name: path, url: API + path, method: 'GET', headers: authHeaders, interval: 250 });
 
 const apiRoutes = [
   '/me/profile',
@@ -76,7 +76,7 @@ const postgrestRoutes = [
 ];
 
 const authRoutes = [
-  { name: 'auth.settings', url: AUTH + '/auth/v1/settings', method: 'GET', headers: { apikey: ANON }, interval: 500 },
+  { name: 'auth.settings', url: AUTH + '/auth/v1/settings', method: 'GET', headers: { apikey: ANON }, interval: 250 },
 ];
 
 const routes = [...apiRoutes, ...postgrestRoutes, ...authRoutes];
